@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AI Motion Studio project.json",
+  "type": "object",
+  "required": ["id", "title", "duration", "fps", "width", "height", "video", "voiceScript", "scenes"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "duration": { "type": "number", "exclusiveMinimum": 0 },
+    "fps": { "type": "number", "enum": [24, 25, 30, 60] },
+    "width": { "type": "integer", "minimum": 320 },
+    "height": { "type": "integer", "minimum": 180 },
+    "video": { "type": "string" },
+    "voiceScript": { "type": "string" },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "start", "end"],
+        "properties": {
+          "name": { "type": "string" },
+          "start": { "type": "number", "minimum": 0 },
+          "end": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    }
+  }
+}
