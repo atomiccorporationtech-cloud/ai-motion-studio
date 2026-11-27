@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Motion Studio</title>
+<link rel="stylesheet" href="studio/css/studio.css">
+</head>
+<body>
+
+<header id="topbar">
+  <div class="brand"><span class="logo">◆</span> AI MOTION <b>STUDIO</b></div>
+  <select id="projectSelect" title="Projects from the projects/ folder"></select>
+  <button id="btnReload" title="Reload project list">⟳</button>
+  <span class="sep"></span>
+  <button id="btnNew">+ New</button>
+  <button id="btnAddHtml">Add HTML</button>
+  <button id="btnOpenFolder">Open Folder</button>
+  <input type="file" id="fileHtml" accept=".html,.htm" hidden>
+  <input type="file" id="fileAudio" accept="audio/*" hidden>
+  <span class="grow"></span>
+  <button id="btnPrompt" title="Copy a ready-made prompt for an AI">Copy AI Prompt</button>
+  <button id="btnExport" class="primary">Export Project</button>
+</header>
+
+<main id="workspace">
+  <section id="panelLeft">
+    <nav class="tabs" id="tabs">
+      <button data-tab="code" class="active">Code</button>
+      <button data-tab="voice">Voice</button>
+      <button data-tab="project">Project</button>
+    </nav>
+
+    <div class="tabpane active" id="tab-code">
+      <div class="toolbar">
+        <button id="btnApply" class="primary" title="Ctrl+Enter">Apply ▶</button>
+        <button id="btnFormat">Tab = 2 spaces</button>
+        <span class="grow"></span>
+        <span id="codeStatus" class="muted"></span>
+      </div>
+      <div class="editor">
+        <pre id="lineNums" aria-hidden="true">1</pre>
+        <textarea id="codeArea" spellcheck="false" wrap="off"></textarea>
+      </div>
+    </div>
+
+    <div class="tabpane" id="tab-voice">
+      <div class="toolbar">
+        <select id="voiceSelect" title="Browser voice"></select>
+        <label>Rate <input type="range" id="voiceRate" min="0.5" max="1.5" step="0.05" value="0.95"></label>
+        <label>Pitch <input type="range" id="voicePitch" min="0.5" max="1.5" step="0.05" value="0.9"></label>
+      </div>
+      <div class="toolbar">
+        <button id="btnAddCue">+ Cue at playhead</button>
+        <button id="btnPlayVoice">Preview voice</button>
+        <label class="chk"><input type="checkbox" id="chkNarration" checked> Narration</label>
+        <label class="chk"><input type="checkbox" id="chkCaptions" checked> Captions</label>
+      </div>
+      <div id="cueList"></div>
+    </div>
+
+    <div class="tabpane" id="tab-project">
+      <div class="toolbar"><button id="btnApplyProject" class="primary">Apply project.json</button></div>
+      <textarea id="projectJson" spellcheck="false" wrap="off"></textarea>
+    </div>
+  </section>
+
+  <section id="panelRight">
+    <div id="stageWrap">
+      <div id="stageBox">
+        <iframe id="frame" title="video" sandbox="allow-scripts allow-same-origin"></iframe>
+        <div id="caption"></div>
+      </div>
+      <div id="dropzone"><div>Drop a <b>.html</b> video, a project <b>.json</b>, or voice <b>audio</b> here</div></div>
+    </div>
+
+    <div id="controls">
+      <button id="btnPlay" class="primary">▶</button>
+      <button id="btnStop">■</button>
+      <span id="timeLabel">0:00.0 / 0:00.0</span>
+      <input type="range" id="scrub" min="0" max="1000" value="0">
+      <span id="fpsLabel" class="muted"></span>
+    </div>
+
+    <div id="timelineWrap">
+      <div id="timeline"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="statusbar"><span id="status">Ready</span><span class="grow"></span><span id="sourceLabel" class="muted"></span></footer>
+
+<div id="modal" hidden><div class="card"><h3 id="modalTitle"></h3><div id="modalBody"></div><div class="row"><button id="modalCancel">Cancel</button><button id="modalOk" class="primary">OK</button></div></div></div>
+
+<script src="studio/js/project-loader.js"></script>
+<script src="studio/js/player.js"></script>
+<script src="studio/js/editor.js"></script>
+<script src="studio/js/voice.js"></script>
+<script src="studio/js/timeline.js"></script>
+<script src="studio/js/export.js"></script>
+<script src="studio/js/app.js"></script>
+</body>
+</html>
