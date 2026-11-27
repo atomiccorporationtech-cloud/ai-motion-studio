@@ -1,0 +1,7 @@
+{
+  "voice": { "lang": "en-US", "rate": 0.95, "pitch": 0.9 },
+  "cues": [
+    { "id": "c1", "start": 1.0, "end": 6.0, "text": "Every great story begins with a question." },
+    { "id": "c2", "start": 11.0, "end": 17.0, "text": "And the answer is still waiting to be found." }
+  ]
+}
