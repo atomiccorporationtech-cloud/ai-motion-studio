@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>__TITLE__</title>
+<!-- AI_RULES: self-contained, deterministic, time-driven. Define window.MotionVideo. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  canvas { width: 1920px; height: 1080px; display: block; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1920" height="1080"></canvas></div>
+<script>
+(function () {
+  var W = 1920, H = 1080, DURATION = 20, FPS = 24;
+  var cv = document.getElementById('c'), g = cv.getContext('2d');
+  var stage = document.getElementById('stage');
+
+  // ---------- helpers (deterministic) ----------
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function ease(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+  function seg(t, a, b) { return ease((t - a) / (b - a)); }   // 0..1 progress between a and b
+  function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
+
+  var stars = (function () {
+    var r = rng(7), a = [];
+    for (var i = 0; i < 120; i++) a.push({ x: r() * W, y: r() * H, s: 0.5 + r() * 1.8, p: r() * 6.28 });
+    return a;
+  })();
+
+  // ---------- scenes ----------
+  function bg(t) {
+    var gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#050a1a'); gr.addColorStop(1, '#000');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    stars.forEach(function (s) {
+      g.globalAlpha = 0.3 + 0.3 * Math.sin(t * 2 + s.p);
+      g.fillStyle = '#ffd47a';
+      g.fillRect(s.x, s.y, s.s, s.s);
+    });
+    g.globalAlpha = 1;
+  }
+
+  function title(text, a, sub) {
+    g.save();
+    g.globalAlpha = a;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = '#d4a437'; g.shadowBlur = 40;
+    g.fillStyle = '#f5d98a';
+    g.font = '900 120px Georgia, serif';
+    g.fillText(text, W / 2, H / 2 - 20);
+    if (sub) { g.shadowBlur = 0; g.fillStyle = '#9fb0d6'; g.font = '36px Georgia, serif'; g.fillText(sub, W / 2, H / 2 + 80); }
+    g.restore();
+  }
+
+  function render(t) {
+    bg(t);
+    if (t < 10) title('SCENE ONE', seg(t, 1, 3) * (1 - seg(t, 8.5, 10)), 'Replace me with your own scene');
+    else title('SCENE TWO', seg(t, 11, 13) * (1 - seg(t, 18.5, 20)), 'Keep everything driven by t');
+  }
+
+  // ---------- fit stage to window ----------
+  function fit() {
+    var k = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = 'translate(' + ((innerWidth - W * k) / 2) + 'px,' + ((innerHeight - H * k) / 2) + 'px) scale(' + k + ')';
+  }
+  addEventListener('resize', fit); fit();
+
+  // ---------- THE CONTRACT ----------
+  window.MotionVideo = {
+    duration: DURATION, fps: FPS, width: W, height: H,
+    setTime: function (t) { render(clamp(t, 0, DURATION)); }
+  };
+  render(0);
+})();
+</script>
+</body>
+</html>
